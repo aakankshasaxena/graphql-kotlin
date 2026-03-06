@@ -7,7 +7,7 @@ plugins {
 }
 
 dependencies {
-    implementation(libs.kotlin.gradle.api)
+    compileOnly(libs.kotlin.gradle.api)
 
     compileOnly(libs.android.plugin)
     compileOnly(libs.graalvm.plugin)
@@ -64,6 +64,26 @@ sourceSets {
             srcDir(generateDefaultVersion)
         }
     }
+}
+
+val verifyNoBundledKotlinGradleApi by tasks.registering {
+    description = "Verifies that kotlin-gradle-plugin-api is not on the runtime classpath (must be compileOnly)"
+    group = "verification"
+    doLast {
+        val runtimeClasspath = configurations["runtimeClasspath"].resolvedConfiguration.resolvedArtifacts
+        val violating = runtimeClasspath.filter { it.moduleVersion.id.module.name == "kotlin-gradle-plugin-api" }
+        if (violating.isNotEmpty()) {
+            throw GradleException(
+                "kotlin-gradle-plugin-api must NOT be on the runtime classpath to avoid Kotlin version " +
+                "conflicts when the plugin is used inside buildSrc (see ExpediaGroup/graphql-kotlin#2145). " +
+                "Found: ${violating.map { it.moduleVersion.id }}"
+            )
+        }
+    }
+}
+
+tasks.named("check") {
+    dependsOn(verifyNoBundledKotlinGradleApi)
 }
 
 tasks {
