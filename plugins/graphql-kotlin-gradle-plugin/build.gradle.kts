@@ -7,7 +7,7 @@ plugins {
 }
 
 dependencies {
-    implementation(libs.kotlin.gradle.api)
+    compileOnly(libs.kotlin.gradle.api)
 
     compileOnly(libs.android.plugin)
     compileOnly(libs.graalvm.plugin)
@@ -16,6 +16,9 @@ dependencies {
     compileOnly(projects.graphqlKotlinGraalvmMetadataGenerator)
 
     testImplementation(libs.wiremock.lib)
+    testImplementation(projects.graphqlKotlinClientGenerator)
+    testImplementation(projects.graphqlKotlinSdlGenerator)
+    testImplementation(projects.graphqlKotlinGraalvmMetadataGenerator)
 }
 
 java {
